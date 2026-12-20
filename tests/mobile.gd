@@ -84,5 +84,5 @@ func run():
 	print("Viewport ",root.get_visible_rect()," checks ",checks," failures ",bad)
 	game.set_process(false)
 	game.audio.silence()
-	await create_timer(.2).timeout
+	await create_timer(1.0).timeout
 	quit(1 if bad else 0)

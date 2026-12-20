@@ -3,7 +3,7 @@
 
 Одиночный офлайн-детектив на русском и английском. 17 ноября 1998 года бывшему детективу Эдриану Коулу приходит письмо из прошлого. В Блэкхейвене нашли тело репортёра. За ответом придётся идти в порт.
 
-**1.0-alpha.1 — предварительная сборка.** [Скачать APK](https://github.com/elcin31/case-zero/releases/download/v1.0-alpha.1/CASE_ZERO_1.0_ANDROID.apk) · [Отчёт](DEVELOPMENT_STATUS.md) · [Проверки](TEST_REPORT.md) · [Ограничения](PERFORMANCE.md)
+**1.0-alpha.1 — предварительная сборка.** [Скачать APK](https://raw.githubusercontent.com/elcin31/case-zero/f5bb622f1ef093b5f8bab9ab45f6fc79e97f3c3c/CASE_ZERO_1.0_ANDROID.apk) · [Отчёт](DEVELOPMENT_STATUS.md) · [Проверки](TEST_REPORT.md) · [Ограничения](PERFORMANCE.md)
 
 ## Первые минуты
 Выберите «Новая игра». Закройте журнал кнопкой «Назад». Слева тяните палец для ходьбы, дальше от центра для бега. Справа вращайте камеру. Щипок меняет расстояние. На компьютере работают стрелки и мышь. Подойдите к левой части стола и нажмите «Стол». Шкаф с латунной ручкой в дальнем левом углу. В «Дело» после сбора материалов выберите «Сформулировать версию». Прогресс сохраняется автоматически. Перед новой игрой сделайте ручное сохранение через паузу.
@@ -33,3 +33,7 @@ adb shell am start -n com.blackhaven.casezero/com.godot.game.GodotAppLauncher
 ![Улица](docs/street.png)
 ![Офис](docs/office.png)
 ![Журнал](docs/journal.png)
+
+Кадр из APK на Android Emulator, AOSP 9 x86-64, Mesa через OpenGL ES Translator.
+
+![Пролог на Android](docs/android-prologue.png)

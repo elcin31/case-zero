@@ -60,7 +60,7 @@ func ending(choice):
 	var trust = 0
 	for i in 10:
 		var c = s.cases["c"+str(i)]
-		if c.analysed: depth += 1
+		if c.analysed or c.clues.has("V"): depth += 1
 		if i<9 and c.answer!=Story.FILES[i][12]: errors+=1
 	for i in 9: trust+=s.npcs[str(i)].trust
 	if choice==2: return "Silence"
@@ -83,6 +83,7 @@ func apply(op,arg):
 			if arg not in range(84) or int(arg)%14>=10: return false
 			advance(15)
 			s.room = -1
+			s.flags.erase("dark")
 			s.district = int(arg/14)
 			var pos = City.door(arg)
 			s.z = pos.z
@@ -124,6 +125,18 @@ func apply(op,arg):
 				c.talk = true
 				if op in ["present","pressure","persuade"]:
 					record("W",f[8],p.name)
+		"vault":
+			if not s.active.begins_with("c") or s.chapter==0 or s.room!=f[3]: return false
+			var vault=Story.VAULTS[s.chapter]
+			if c.clues.has("V") or not c.clues.has("B"): return false
+			if s.chapter==1 and not 9 in s.items: return false
+			if arg!=vault[1]:
+				advance(10)
+				return false
+			record("V",vault[2],City.sign_at(s.room))
+			if not s.skills[6] and not s.flags.get("gloves",false) and weather()!=3:
+				s.rep-=1
+			s.points+=1
 		"analyse":
 			if c.analysed or not c.clues.has("A"): return false
 			if s.room not in [33,49] and not 8 in s.items: return false
@@ -149,7 +162,10 @@ func apply(op,arg):
 			else: s.active = "c"+str(int(s.chapter))
 			current()
 		"select":
-			if not s.chapter: return false
+			if not s.chapter or typeof(arg)!=TYPE_STRING: return false
+			if arg.begins_with("s"):
+				if arg.substr(1).to_int() not in range(Jobs.JOBS.size()): return false
+			elif arg!="endless" and arg!="c"+str(int(s.chapter)): return false
 			if arg=="endless":
 				if not s.cases.has("e"+str(int(s.seed))) or s.cases["e"+str(int(s.seed))].answer>=0: s.seed+=1
 				arg = "e"+str(int(s.seed))
@@ -176,3 +192,18 @@ func apply(op,arg):
 			else: c.links.append(arg)
 		_: return false
 	return true
+
+func accepts(id,clue):
+	if not current().clues.has(clue): return false
+	if id!=witness() or not s.active.begins_with("c"): return true
+	return clue==("B" if s.active in ["c2","c3","c5","c6","c7"] else "A")
+
+func totals():
+	# Units are dollars. Debits to the project and credits to its contractor balance.
+	var opening = 52000
+	var allocations = 6
+	var delivered = 4
+	var rate = 8000
+	var payment = rate*allocations
+	var gap = payment-delivered*rate
+	return [opening,payment,opening-payment,rate*delivered,gap*60/100,gap*40/100]

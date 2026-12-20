@@ -72,7 +72,10 @@ func _process(dt):
 	if autosave>=28: save()
 	var found = world.nearby
 	action.visible=not found.is_empty()
-	if action.visible: action.text=spot_name(found)
+	if action.visible:
+		action.text=spot_name(found)
+		if sim.s.skills[1] and found[1] in [1,2] and sim.s.room==sim.file()[found[1]+1]:
+			action.text="◆   "+action.text
 	radar.queue_redraw()
 	time_label.text = "%s     %s    $%d"%[City.sign_at(sim.s.room) if sim.s.room>=0 else City.DIST[sim.s.district],clock_text(sim.s.time),sim.s.cash]
 func clock_text(minutes):
@@ -351,10 +354,38 @@ func interact():
 			world.refresh()
 		5:
 			if sim.s.room==0: slots(true)
+			elif sim.s.active.begins_with("c") and sim.s.chapter and sim.s.room==sim.file()[3]: vault()
 			else:
 				var name=City.sign_at(sim.s.room)
 				message(name,t("Закрытая ячейка. Владельцы хранят здесь копии договоров.|Locked box. Owners keep contract copies here."),hud)
 		6: dialogue(spot[2],"talk")
+func vault():
+	var c=sim.current()
+	if c.clues.has("V"):
+		message("V   /   "+City.sign_at(sim.s.room),c.clues.V.text,hud)
+		return
+	if not c.clues.has("B"):
+		message("V","В шкафу должна быть бирка от сейфа.|Check the cabinet for a safe tag.",hud)
+		return
+	overlay(City.sign_at(sim.s.room),hud)
+	label(page,Sim.Story.VAULTS[sim.s.chapter][0],28,GOLD)
+	if not sim.s.skills[6] and not sim.s.flags.get("gloves",false) and sim.weather()!=3:
+		label(page,"Риск для репутации −1. Помогут перчатки, скрытность или гроза.|Reputation risk −1. Gloves, stealth or a storm can cover you.",21)
+	if sim.s.chapter==1:
+		btn(page,"Ключ №7|Key 7",unlock.bind(7))
+	else:
+		var code=LineEdit.new()
+		code.virtual_keyboard_type=LineEdit.KEYBOARD_TYPE_NUMBER
+		code.placeholder_text="0000"
+		code.max_length=4
+		code.custom_minimum_size.y=60
+		code.add_theme_font_size_override("font_size",28)
+		page.add_child(code)
+		btn(page,"Проверить код|Try code",func(): unlock(code.text.to_int()))
+		for entry in c.clues.values(): label(page,entry.text,22)
+func unlock(code):
+	if sim.command("vault",code): vault()
+	else: message("×","Неверно. Потеряно 10 минут.|Wrong. Ten minutes lost.",vault)
 func wait_hour():
 	sim.command("wait",60)
 	hud()
@@ -378,12 +409,37 @@ func journal():
 		var p=sim.s.npcs[str(f[4])]
 		btn(page,("✓  " if c.clues.has("W") else "◇  ")+p.name+"    /    "+City.address(p.work),locate.bind(p.work))
 		if not c.clues.has("W"): label(page,"Свидетель даст показания при предъявлении материала или под давлением.|Show a record or apply pressure to get a statement.",21,GOLD)
+	if sim.s.active.begins_with("c") and sim.s.chapter and c.clues.has("B") and not c.clues.has("V"):
+		btn(page,t("Сейф • дополнительно|Safe • optional")+"   /   "+City.sign_at(f[3]),locate.bind(f[3]))
+	if sim.s.active=="c5": btn(page,"Потоки средств|Cash flow",cashflow)
+	if sim.s.skills[0] and c.clues.has("A") and c.clues.has("B"): btn(page,"Сопоставить источники|Compare sources",compare)
 	if sim.can_close(): btn(page,"Сформулировать версию|Submit theory",verdict)
 	if sim.s.ending and sim.s.active=="c9": btn(page,sim.s.ending,finale)
 	for key in c.clues:
 		var item=c.clues[key]
 		label(page,clock_text(item.time)+"   /   "+item.source+"    •    "+(t("Показания|Testimony") if not item.confidence else t("Материал|Record")),20,GOLD)
 		label(page,item.text)
+func cashflow():
+	overlay("BLACKWOOD   /   BW-4",journal)
+	var c=sim.current()
+	var amounts=sim.totals()
+	label(page,"Акт подтверждает передачу квартир. Выписка показывает, сколько банк списал с заказчика. Сравните эти суммы.|The receipt proves flats delivered. The bank shows what the buyer paid. Compare the two figures.")
+	var titles=["Баланс до|Opening","Blackwood → North Trust","Баланс после|Closing","Жильё • 4 × $8 000|Flats • 4 × $8,000","Trust → Marsh 60%","Trust → Blackwood 40%"]
+	for i in 6:
+		var line=row(page)
+		var known=c.clues.has(["B","B","B","A","V","V"][i])
+		var heading=label(line,titles[i],23)
+		heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		label(line,"$%d"%amounts[i] if known else "—",24,GOLD,false)
+	if c.clues.has("A") and c.clues.has("B"): btn(page,"Сопоставить|Compare",compare)
+func compare():
+	overlay("A   /   B",journal)
+	var pair=row(page)
+	for key in ["A","B"]:
+		var item=sim.current().clues[key]
+		var col=label(pair,item.source+"\n\n"+t(item.text),25)
+		col.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	btn(page,"Записать вывод|Note a deduction",make_card)
 func locate(id):
 	if sim.s.room==id: hud()
 	else: travel(id)
@@ -438,10 +494,11 @@ func dialogue(id,op):
 	var f=sim.file()
 	var special=id==sim.witness()
 	var reply=t(f[7]) if special else t("Я здесь по делам. Моя работа — |Just passing through. My job is at ")+City.sign_at(p.work)+"."
-	if op=="pressure": reply=t("Поосторожнее, Коул. |Easy, Cole. ")+reply
 	if op!="talk": reply=t(f[8]) if special else t("Первый раз слышу об этом.|First I have heard of that.")
+	if op=="pressure": reply=t("Поосторожнее, Коул. |Easy, Cole. ")+reply
 	overlay(p.name+"   /   "+t(City.JOBS[p.job]),hud)
 	label(page,reply,28)
+	if special and p.trust<0: label(page,"После нашего прошлого разговора я вам не доверяю.|After our last conversation I do not trust you.",22,GOLD)
 	if sim.s.skills[2]: label(page,t("Доверие|Trust")+"   %d   /   "%p.trust+t(["Сдержан|Reserved","Открыт|Open","Тревожен|Anxious"][p.temper]),21,GOLD)
 	var bar=row(page)
 	btn(bar,"Алиби|Alibi",alibi.bind(id))
@@ -451,9 +508,13 @@ func dialogue(id,op):
 	for key in ["A","B"]:
 		if key in sim.current().clues:
 			var item=sim.current().clues[key]
-			btn(page,t("Предъявить|Present")+"    /    "+item.source+"  "+key,dialogue.bind(id,"present"))
+			btn(page,t("Предъявить|Present")+"    /    "+item.source+"  "+key,present_record.bind(id,key))
 			label(page,item.text,21)
 	btn(page,"Журнал|Notes",journal)
+func present_record(id,key):
+	if not sim.accepts(id,key):
+		message(City.NAMES[id],"Этого мало. Найдите второй документ и покажите мне его.|Not enough. Find the other document and show me.",dialogue.bind(id,"talk"))
+	else: dialogue(id,"present")
 func record_voice(who,reply):
 	sim.command("note",[who,reply])
 	evidence_board()
@@ -557,6 +618,7 @@ func buy(i):
 	shop()
 func skills():
 	overlay(t("Навыки|Skills")+"   /   "+str(int(sim.s.points)),agency)
+	label(page,"Навыки по порядку открывают сравнение источников, метки находок, чтение эмоций, убеждение, быструю экспертизу, мягкое давление и бесследное вскрытие.|In order: compare records, mark finds, read moods, persuade, faster lab, gentler pressure, discreet safe access.",21)
 	for i in 7: btn(page,("◆ " if sim.s.skills[i] else "+ ")+t(Sim.SKILLS[i]),upgrade.bind(i) if sim.s.points and not sim.s.skills[i] else Callable())
 func upgrade(i):
 	sim.command("skill",i)

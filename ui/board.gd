@@ -22,7 +22,7 @@ func corner(i):
 	var card = state.cards[i]
 	return Vector2(card.x,card.y)
 func _gui_input(e):
-	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
+	if e is InputEventScreenTouch:
 		if e.pressed:
 			origin=e.position
 			dragging=true
@@ -41,7 +41,7 @@ func _gui_input(e):
 					selected=-1
 			grabbed=-1
 			queue_redraw()
-	elif e is InputEventMouseMotion and dragging:
+	elif e is InputEventScreenDrag and dragging:
 		if grabbed>=0:
 			state.cards[grabbed].x+=e.relative.x/state.zoom
 			state.cards[grabbed].y+=e.relative.y/state.zoom

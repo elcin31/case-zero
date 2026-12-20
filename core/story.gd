@@ -28,3 +28,16 @@ const EPILOGUE = {
 "Silence":"Кредит списан. Утром у агентства новая вывеска. В ящике снова ключ №7. Кто-то ещё помнит.|Debt erased. A new agency sign by morning. Key 7 in the mailbox again. Someone remembers.",
 "False Verdict":"Противоречия в деле позволили защите перевести вину за удар на водителя. Кросса увели в наручниках. Марш остался на свободе.|Gaps let the defense blame the driver for the blow. Cross is led away in cuffs. Marsh walks free.",
 "Redemption":"Я сдал лицензию вместе с оригиналом сводки. Четыре свидетеля вернулись на слушания. На этот раз в протоколе есть все имена.|I surrendered my license with the report. Four witnesses came back. This time every name is on record."}
+
+# Optional records held in the second location of each chapter.
+const VAULTS = [
+[],
+["На замке якорь. Латунный ключ входит в скважину.|Anchor on lock. The brass key fits.",7,"Запасная лента. В 21:03 Уорд вошёл один, на ногах стоял уверенно.|Backup reel. Ward walked in alone at 21:03, steady on his feet."],
+["Бирка Хейла. День и месяц выдачи, ДДММ.|Hale’s tag. Checkout day and month DDMM.",405,"Угроза на обороте школьного расписания. «Лист в обмен на тишину».|Threat on a school timetable. “The page for silence.”"],
+["Год перевода «Моста».|Year of the Bridge transfer.",1992,"Копия распоряжения. Уитмор потребовала проверить адреса. Резолюция комитета — «отложить».|Whitmore requested address verification. Committee response: defer."],
+["Год захоронения Прайсов.|Year the Prices were buried.",1990,"Квитанции на четыре билета в один конец. Отправитель Вейл. Адреса вырезаны.|Four one-way tickets sent by Vale. Addresses cut out."],
+["Остаток счёта после списания, в долларах.|Closing balance in dollars.",4000,"Дивиденды Trust. Из $16 000 Марш получил $9 600, Блэквуд $6 400.|Trust dividends. Of $16,000 Marsh received $9,600 and Blackwood $6,400."],
+["Номера Вейла и Хейла, слитно.|Vale and Hale badge numbers, joined.",4614,"Перстень нельзя передавать. Караульный узнавал Марша по сколу на клюве ворона.|The ring could not be loaned. A guard knew Marsh by a chip on the raven’s beak."],
+["Время звонка, ЧЧММ.|Call time HHMM.",2042,"Долговое письмо брата Морган. Принято службой взыскания в день гибели Уорда.|Debt notice for Morgan’s brother. Filed on the day Ward died."],
+["Время входа Кросса, ЧЧММ.|Cross's entry time HHMM.",2112,"Фотоплёнка проходной. До 21:12 Кросс стоит снаружи под фонарём.|Gate photo strip. Cross waits outside under a lamp until 21:12."],
+["Год сводки Коула.|Year of Cole’s report.",1991,"Письмо Вейла. «Если ты нашёл копию, не вычёркивай себя».|Vale’s letter. “If you find the copy, leave your own name in.”"]]

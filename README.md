@@ -37,3 +37,9 @@ adb shell am start -n com.blackhaven.casezero/com.godot.game.GodotAppLauncher
 Кадр из APK на Android Emulator, AOSP 9 x86-64, Mesa через OpenGL ES Translator.
 
 ![Пролог на Android](docs/android-prologue.png)
+
+![Офис на Android](docs/android-office.png)
+
+Дополнительный Linux-тест tools/interruption.sh завершает собственный дочерний процесс Godot в изолированном тестовом каталоге и проверяет восстановление резервной копии в новом процессе.
+
+![Меню после перезапуска на Android](docs/android-menu.png)

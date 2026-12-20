@@ -9,7 +9,7 @@ static func read_file(file):
 	var handle = FileAccess.open(file,FileAccess.READ)
 	if not handle: return {}
 	var checksum = handle.get_line()
-	var data = handle.get_as_text()
+	var data = handle.get_buffer(handle.get_length()-handle.get_position()).get_string_from_utf8()
 	if checksum != data.sha256_text(): return {}
 	var state = JSON.parse_string(data)
 	if typeof(state) != TYPE_DICTIONARY or state.get("version") != 1: return {}

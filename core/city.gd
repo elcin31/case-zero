@@ -33,3 +33,13 @@ static func destination(p,minute,rain):
 	if hour<16: return int(p.work)
 	if rain or hour>18: return [1,19,37,51,65,72][int(p.work/14)]
 	return [5,16,36,46,60,74][int(p.work/14)]
+const BIOS=[
+"Выросла над типографией. Хранит копии неопубликованных заметок. С Уордом спорила о праве на тайну источника.|Raised over a print shop. Keeps unpublished copy. Fought Ward over source protection.",
+"Подписал отставку Коула. После истории с дочерью перестал записывать домашний телефон в справочники.|Signed Cole’s discharge. Keeps his home number unlisted after an incident with his daughter.",
+"Унаследовал литейную. Платит за школьную столовую и выступает против независимых инспекций.|Inherited the foundry. Funds school meals and opposes outside inspectors.",
+"Руководит ночной сменой лаборатории. Подшивает к отчётам даже отрицательные результаты.|Runs the night lab. Files even negative results.",
+"Вырос в общежитии сталеваров. Принимает расписки вместо денег и помнит чужие долги.|Raised in mill housing. Accepts IOUs, remembers debts.",
+"Победила на обещании сохранить рабочие места. Считает остановку завода приговором городу.|Elected on jobs. Believes closing the mill would kill the town.",
+"Делал копии заявлений, пока полиция не ввела учёт бумаги. Теперь ищет семьи заявителей.|Copied statements until the department began counting paper. Now traces the families.",
+"Ушёл из полиции после спора о подлинности накладной. Сравнивает шрифты и печати.|Left the police after a dispute over an invoice. Compares fonts and seals.",
+"Бывший охранник Trust. Работает на себя, но старые коллеги всё ещё звонят по ночам.|Former Trust guard. Works alone but still takes late calls from old colleagues."]

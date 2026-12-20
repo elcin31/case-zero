@@ -39,6 +39,7 @@ func build(district,room):
 	finish()
 	lit.finish(true)
 func street(district):
+	landmark(district)
 	road()
 	box(0,-.17,0,15,.3,103,"192830")
 	for dir in [-1,1]:
@@ -219,3 +220,43 @@ func aura(pos,shade,radius):
 	sprite.pixel_size=radius/64.
 	add_child(sprite)
 	halos.append(sprite)
+
+func landmark(district):
+	match district:
+		0:
+			# Rooftop water tank and iron support frame
+			for dx in [-1,1]:
+				for dz in [-1,1]: box(10+dx*1.6,15,-14+dz*1.6,.24,10,.24,metal)
+			taper(10,21,-14,5.6,4.7,5.6,oak,1.,14)
+			taper(10,24,-14,6,1.8,6,metal,.1,14)
+			for k in 3: taper(10,19.5+k*1.3,-14,5.75,.16,5.75,metal,1.,14)
+		1:
+			for z in [-22,20]:
+				box(-8,10,z,1.2,20,1.2,metal)
+				box(-2,20,z,19,.68,1.1,metal)
+				for k in 5: box(-7+k*2,20.87,z,.18,1.4,.15,metal)
+				box(-2,21.5,z,19,.16,.16,metal)
+				box(2,15,z,.051,10,.051,metal)
+				box(2,10,z,.39,.39,.39,brass)
+				lit.box(7.5,20.4,z,.3,.3,.3,"ff2626")
+		2:
+			for i in 4:
+				box(0,20+i*6,-52,12-i*2,10,8,"343d43")
+				for j in 3: lit.box(-2+j*2,21+i*6,-47.87,.56,4.5,.1,"ffe298")
+			taper(0,44,-52,.5,12,.5,metal,.1)
+			lit.box(0,50,-52,.32,.52,.32,"fc2543")
+		3:
+			box(-9,8,-14,4,16,5,"564640")
+			taper(-9,20,-14,6,9,6,metal,.02,6)
+			box(-9,24.5,-14,.18,3,.18,brass)
+			box(-9,25,-14,.18,.18,1.62,brass)
+		4:
+			for z in [-22,8,36]:
+				for k in 3: box(0,6.42+k*.59,z,16,.47,.47,"654339")
+				for x in [-5.9,5.9]: box(x,3.8,z,.27,7.6,.27,metal)
+		5:
+			for side in [-1,1]:
+				for idx in range(-3,4):
+					for k in [-1,1]:
+						taper(5.96*side,1.67,idx*14+2.67*k,.47,3.34,.47,"c7b59a",.8)
+						box(side*5.96,3.27,idx*14+2.67*k,.76,.19,.76,"b6977a")

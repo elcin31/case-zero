@@ -62,7 +62,9 @@ func _process(dt):
 	if not world.sector: return
 	world.step(minf(dt,.085))
 	audio.step_world(world,dt)
-	if world.paused: return
+	if world.paused:
+		if playing and world.hero.action>0: world.hero.animate(dt,0,true)
+		return
 	timer+=dt
 	autosave+=dt
 	if timer>=3:
@@ -487,6 +489,7 @@ func dossier():
 func profile(id):
 	var p=sim.s.npcs[str(id)]
 	message(p.name,"%d   /   %s\n%s\n%s   %d"%[p.age,t(City.JOBS[p.job]),City.address(p.work),t("Доверие|Trust"),p.trust],dossier)
+	label(page,City.BIOS[id])
 	if id==sim.witness(): btn(page,City.address(p.work),locate.bind(p.work))
 func dialogue(id,op):
 	if not sim.command(op,id): return hud()

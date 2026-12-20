@@ -24,4 +24,4 @@ func capture():
 	game.sim.command("note",["Test","Test"])
 	game.evidence_board()
 	await shot("board")
-	quit()
+	game.quit_game()

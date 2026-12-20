@@ -142,7 +142,11 @@ func apply(op,arg):
 			s.points += 1 if good else 0
 			if s.active.begins_with("s"): s.npcs[str(witness())].trust += 1 if good else -1
 			if s.active.begins_with("c"): s.chapter += 1
-			s.active = "c"+str(int(s.chapter))
+			if s.ending:
+				s.seed+=1
+				while s.cases.has("e"+str(int(s.seed))): s.seed+=1
+				s.active="e"+str(int(s.seed))
+			else: s.active = "c"+str(int(s.chapter))
 			current()
 		"select":
 			if not s.chapter: return false

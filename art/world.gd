@@ -90,6 +90,11 @@ func refresh():
 		sun.shadow_enabled = quality>=2 and outside
 		camera.far = [35.,58.,80.,115.][quality]
 	var pos = Vector3(1,0,6) if menu else hero.position
+	if sector.road_mat:
+		sector.road_mat.set_shader_parameter("daylight",float(day))
+		sector.road_mat.set_shader_parameter("wetness",float(quality>0)*(.36 if weather==0 else 1.))
+	for halo in sector.halos:
+		halo.visible = quality>0 and halo.position.distance_to(pos)<26 and (not day if outside else not s.flags.has("dark"))
 	for bulb in sector.lanterns:
 		bulb.visible = (not day and bulb.position.distance_to(pos)<[7,12,17,22][quality]) if outside else not s.flags.has("dark")
 	for sign_node in sector.signs: sign_node.visible = sign_node.position.distance_to(pos)<30
@@ -121,6 +126,7 @@ func identify():
 		if dist<best:
 			best = dist
 			nearby = p
+	if sim.s.room<0 and nearby: return
 	for id in actors:
 		var dist = hero.position.distance_to(actors[id].position)+.36
 		if dist<best:

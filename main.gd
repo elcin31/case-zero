@@ -27,13 +27,14 @@ var playing = false
 var board
 var saved_ok = true
 var busy = false
-var audio
+var audio=preload("res://art/audio.gd").new()
 func t(value):
 	var parts = str(value).split("|")
 	return parts[mini(lang,parts.size()-1)]
 func _ready():
 	config.load("user://options.ini")
 	lang = config.get_value("game","language",0)
+	add_child(audio)
 	add_child(world)
 	add_child(layer)
 	world.setup(sim)
@@ -45,6 +46,7 @@ func resized():
 	if playing: pause_menu()
 	else: main_menu()
 func apply_quality():
+	audio.mix(config)
 	world.quality=config.get_value("game","quality",1)
 	Engine.max_fps=config.get_value("game","fps",30)
 	get_viewport().scaling_3d_scale=[.59,.75,.9,1.][world.quality]
@@ -55,10 +57,11 @@ func _notification(what):
 	if what==NOTIFICATION_WM_GO_BACK_REQUEST:
 		if back.is_valid(): back.call()
 		elif playing: pause_menu()
-		else: get_tree().quit()
+		else: quit_game()
 func _process(dt):
 	if not world.sector: return
 	world.step(minf(dt,.085))
+	audio.step_world(world,dt)
 	if world.paused: return
 	timer+=dt
 	autosave+=dt
@@ -208,7 +211,11 @@ func start(state,endless):
 	if not state or endless: journal()
 	elif sim.s.ending and sim.s.active=="c9": finale()
 	else: hud()
-func quit_game(): get_tree().quit()
+func quit_game():
+	set_process(false)
+	audio.silence()
+	await get_tree().create_timer(.19).timeout
+	get_tree().quit()
 func credits():
 	message("CASE ZERO","Nobody is innocent.\n\nДизайн, сценарий, код, процедурные модели и звук — проект CASE ZERO / Codex.\nДвижок Godot Engine • MIT.\n\nDesign, writing, code, procedural models & audio — CASE ZERO / Codex.\nGodot Engine • MIT.\n\ngodotengine.org/license",main_menu)
 func hud():
@@ -281,6 +288,22 @@ func settings():
 	bar=row(page)
 	for n in [30,60]: btn(bar,("◆  " if Engine.max_fps==n else "")+str(n)+" FPS",option.bind("fps",n))
 	label(page,"Ходьба — слева, бег — тяните дальше. Справа вращайте камеру, двумя пальцами меняйте масштаб. ◉ — фонарь. Свободные дела открываются после пролога.|Walk on left, extend to run. Drag right for camera, pinch to zoom. ◉ toggles flashlight. Finish prologue to unlock endless cases.")
+	for key in ["master","music","weather","effects"]:
+		var strip=row(page)
+		var heading=label(strip,{"master":"Общая|Master","music":"Музыка|Music","weather":"Окружение|Ambience","effects":"Эффекты|Effects"}[key],21,GOLD,false)
+		heading.custom_minimum_size.x=197
+		var slider=HSlider.new()
+		slider.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		slider.custom_minimum_size.y=50
+		slider.max_value=1
+		slider.step=.01
+		slider.value=audio.gain[key]
+		slider.value_changed.connect(volume.bind(key))
+		strip.add_child(slider)
+func volume(value,key):
+	config.set_value("game",key,value)
+	config.save("user://options.ini")
+	audio.mix(config)
 func city_map(index=-1):
 	if index<0: index=int(sim.s.district)
 	overlay("BLACKHAVEN   /   "+City.DIST[index],hud)
@@ -303,6 +326,7 @@ func interact():
 	world.hero.action=.78
 	match spot[1]:
 		0:
+			audio.sound("door")
 			sim.command("door",spot[2])
 			world.rebuild()
 			hud()
@@ -557,6 +581,7 @@ func gloves():
 	message(Sim.ITEMS[5],"Надеты|On" if sim.s.flags.gloves else "Сняты|Off",inventory)
 func key_info(): message(Sim.ITEMS[9],"На латунной головке якорь.|An anchor on brass.",inventory)
 func photograph():
+	audio.sound("shutter")
 	hud()
 	screen.visible=false
 	world.paused=true

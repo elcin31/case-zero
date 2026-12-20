@@ -7,6 +7,9 @@ var lit = preload("res://art/geometry.gd").new()
 var spots = []
 var lanterns = []
 var signs = []
+var road_mat
+var halo_texture
+var halos=[]
 var rng = RandomNumberGenerator.new()
 func label_at(title,x,y,z,angle,size,col):
 	var sign_node = Label3D.new()
@@ -36,6 +39,7 @@ func build(district,room):
 	finish()
 	lit.finish(true)
 func street(district):
+	road()
 	box(0,-.17,0,15,.3,103,"192830")
 	for dir in [-1,1]:
 		box(dir*5.61,-.064,0,3.55,.128,102,"465159")
@@ -87,9 +91,18 @@ func street(district):
 		taper(lx-side,4.07,z+4,.84,.3,.84,metal,.42)
 		lit.taper(lx-side,3.83,z+4,.41,.26,.41,"ffde99",1.3)
 		lamp(lx-side,3.65,z+4,"ffb65c" if i%3!=1 else "fb3859",7.,5.)
-		for j in 28:
-			var width = rng.randf_range(.04,1.5)
-			box(side*rng.randf_range(1,3.5),-.012,z+rng.randf_range(-4,6),width,.004,rng.randf_range(.04,.31),["344451","535155","72424a","695446"][j%4])
+		aura(Vector3(lx-side,3.8,z+4),"ffb154" if i%3!=1 else "ff394f",3.42)
+		aura(Vector3(side*5.11,3.53,z),"ff3344" if i%3==1 else "ffc579",2.5)
+		if i%2==1:
+			for floor_id in range(1,mini(floors,4)):
+				var level=floor_id*3.28
+				box(side*6.37,level,z+2,1.45,.12,4,metal)
+				box(side*5.69,level+1,z+2,.06,.062,4,metal)
+				for k in 10: box(side*5.69,level+.5,z+.41*k,.05,1,.05,metal)
+				for k in 11: box(side*5.76,level+.306*k,z+.32*k,.9,.064,.34,metal)
+		if i%4==2:
+			for k in 3: box(side*5.6,.59,z+1.6+k*.15,1.59,.08,.14,oak)
+			for k in [-1,1]: box(side*5.6+.58*k,.29,z+1.8,.11,.58,.54,metal)
 		if i%3==1: sedan(side*2.52,z-3)
 		if district in [1,4]:
 			taper(10*side,10,z+3,1.9,21,1.9,"493936",.55)
@@ -101,6 +114,7 @@ func street(district):
 			box(side*5.96,.52,z-4,1.1,1.04,1.8,"354641",true)
 			box(side*5.96,1.07,z-4,1.19,.13,1.94,metal)
 func sedan(x,z):
+	for side in [-1,1]: aura(Vector3(x+side*.61,.71,z+2.42),"ff172c",1.58)
 	box(x,.61,z,1.91,.73,4.62,"283847",true)
 	taper(x,1.197,z,.0+2.55,.61,3.9,"263039",.76,4)
 	box(x,1.51,z,1.44,.093,2.16,"495462")
@@ -139,6 +153,8 @@ func inside(id):
 	box(0,.015,0,6,.022,6,"532d2a" if not warehouse else metal)
 	for side in [-1,1]: box(side*2.84,.032,0,.074,.011,5.8,brass)
 	desk(-1,-1.7)
+	aura(Vector3(-2,1.38,-1.5),"ffb14d",1.86)
+	box(-4.3,1.43,-4.32,.67,.085,.12,brass)
 	spots = [[Vector3(0,0,5.4),0,-1],[Vector3(-1.61,0,-1.18),1,id],[Vector3(-4.3,0,-4),2,id],[Vector3(-.2,0,-1.12),3,id],[Vector3(1.5,0,5.49),4,id],[Vector3(4.44,0,3.89),5,id]]
 	box(4.7,.74,4,1.33,1.48,1.28,metal,true)
 	box(4.7,.74,3.32,1.12,1.29,.1,"576364")
@@ -175,3 +191,31 @@ func inside(id):
 	label_at(City.sign_at(id),0,3.43,-5.76,0,.009,"f5c27d")
 	lamp(-2,2,-1.27,"ffb451",5,3.5)
 	lamp(3,3.47,1,"f8c785",9,4)
+
+func road():
+	var plane=MeshInstance3D.new()
+	plane.mesh=PlaneMesh.new()
+	plane.mesh.size=Vector2(7.7,102)
+	plane.position.y=-.011
+	road_mat=ShaderMaterial.new()
+	road_mat.shader=preload("res://art/pavement.gdshader")
+	plane.material_override=road_mat
+	add_child(plane)
+func aura(pos,shade,radius):
+	if not halo_texture:
+		var texture=GradientTexture2D.new()
+		texture.gradient=Gradient.new()
+		texture.gradient.offsets=PackedFloat32Array([0.,.11,.29,.62,1.])
+		texture.gradient.colors=PackedColorArray([Color.WHITE,Color(1,1,1,.48),Color(1,1,1,.19),Color(1,1,1,.045),Color(1,1,1,0)])
+		texture.fill=GradientTexture2D.FILL_RADIAL
+		texture.fill_from=Vector2(.5,.5)
+		texture.fill_to=Vector2(1.,.5)
+		halo_texture=texture
+	var sprite=Sprite3D.new()
+	sprite.texture=halo_texture
+	sprite.position=pos
+	sprite.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.modulate=Color(shade,.61)
+	sprite.pixel_size=radius/64.
+	add_child(sprite)
+	halos.append(sprite)
